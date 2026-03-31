@@ -1,0 +1,3070 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Cong - UI Designer Portfolio</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <style>
+        :root {
+            --bg-primary: #F5F5F7;
+            --bg-card: #FFFFFF;
+            --text-primary: #081f5c;
+            --text-secondary: #081f5c;
+            --text-tertiary: #A1A1A6;
+            --accent: #117FF3;
+            --accent-hover: #0040cc;
+            --border: #D2D2D7;
+            --shadow: rgba(0, 0, 0, 0.06);
+            --shadow-hover: rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 1000;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .nav-menu.scrolled {
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            gap: 32px;
+            height: 56px;
+            align-items: center;
+        }
+
+        .nav-mobile-header {
+            display: none;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav-right {
+            display: flex;
+            gap: 24px;
+        }
+
+        .nav-item {
+            font-size: 14px;
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 8px 0;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--accent);
+        }
+
+        .nav-item.active::after {
+            width: 100%;
+        }
+
+        .nav-avatar {
+            display: block;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 16px;
+            flex-shrink: 0;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .nav-avatar.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .nav-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Contact Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 360px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #081f5c;
+            margin-bottom: 24px;
+        }
+
+        .contact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .contact-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: #F5F5F7;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .contact-row:hover {
+            background: #E8E8ED;
+        }
+
+        .contact-row-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .contact-row-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: #117FF3;
+        }
+
+        .contact-row-text {
+            flex: 1;
+            text-align: left;
+        }
+
+        .contact-row-label {
+            font-size: 12px;
+            color: #A1A1A6;
+        }
+
+        .contact-row-value {
+            font-size: 15px;
+            color: #081f5c;
+            font-weight: 500;
+        }
+
+        .wechat-qr {
+            margin-top: 8px;
+        }
+
+        .wechat-qr img {
+            width: 120px;
+            height: 120px;
+            border-radius: 12px;
+        }
+
+        .wechat-tip {
+            text-align: center;
+            font-size: 12px;
+            color: #A1A1A6;
+            margin-top: 8px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #F5F5F7;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: #E8E8ED;
+        }
+
+        .modal-close svg {
+            width: 16px;
+            height: 16px;
+            stroke: #5B6683;
+        }
+
+        .modal-content {
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                gap: 16px;
+            }
+
+            .nav-left {
+                gap: 12px;
+            }
+
+            .nav-right {
+                gap: 12px;
+            }
+
+            .nav-item {
+                font-size: 13px;
+            }
+        }
+
+        body {
+            font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header Section */
+        .header {
+            position: relative;
+            padding: 80px 20px;
+            text-align: center;
+            overflow: hidden;
+            background: #F5F5F7;
+            min-height: 100vh;
+        }
+
+        .header .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1920px;
+            margin: 0 auto;
+            display: grid;
+            place-items: center;
+        }
+
+        .header .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 0;
+        }
+
+        .header::before,
+        .header::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0;
+        }
+
+        #headerParticles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-contact {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px 24px;
+            margin-bottom: 20px;
+            animation: slideUp 0.8s ease forwards;
+            animation-delay: 0.5s;
+            opacity: 0;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 60px 16px;
+            }
+            .header-contact {
+                gap: 8px 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 40px 12px;
+            }
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 81, 255, 0.3);
+            }
+            70% {
+                box-shadow: 0 0 0 15px transparent;
+            }
+            100% {
+                box-shadow: 0 0 0 0 transparent;
+            }
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-15deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(15deg); }
+        }
+
+        .wave-hand {
+            display: inline-block;
+            animation: wave 1.5s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .header-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            overflow: visible;
+            position: relative;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.4), 0 8px 32px rgba(0, 81, 255, 0.1);
+            animation: slideUp 0.8s ease forwards, pulse-ring 2s infinite;
+            animation-delay: 0.1s, 0.8s;
+            opacity: 0;
+        }
+
+        .header-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .header-name {
+            font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 42px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+            animation: slideUp 0.8s ease forwards;
+            animation-delay: 0.2s;
+            opacity: 0;
+        }
+
+        .header-location {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 6px;
+            animation: slideUp 0.8s ease forwards;
+            animation-delay: 0.3s;
+            opacity: 0;
+        }
+
+        .header-title {
+            font-size: 15px;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 16px;
+            animation: slideUp 0.8s ease forwards;
+            animation-delay: 0.4s;
+            opacity: 0;
+        }
+
+        .header-contact {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 20px;
+            animation: slideUp 0.8s ease forwards;
+            animation-delay: 0.5s;
+            opacity: 0;
+            flex-wrap: wrap;
+        }
+
+        .contact-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: #333;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .contact-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .contact-icon {
+            width: 14px;
+            height: 14px;
+            stroke: #333;
+        }
+
+        .contact-link:hover {
+            color: #117FF3;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(5px); }
+        }
+
+        .contact-divider {
+            color: #999;
+        }
+
+        .header-bio {
+            max-width: 520px;
+            margin: 0 auto 28px;
+            font-size: 15px;
+            color: #444;
+            line-height: 1.7;
+            animation: slideUp 0.8s ease forwards;
+            animation-delay: 0.6s;
+            opacity: 0;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 14px 32px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 500;
+            text-decoration: none;
+            border-radius: 980px;
+            border: none;
+            transition: all 0.3s ease;
+            animation: slideUp 0.8s ease forwards;
+            animation-delay: 0.7s;
+            opacity: 0;
+        }
+
+        .cta-button:hover {
+            background: var(--accent-hover);
+            transform: scale(1.02);
+        }
+
+        .cta-arrow {
+            display: inline-block;
+            margin-left: 6px;
+            transition: transform 0.3s ease;
+        }
+
+        .cta-button:hover .cta-arrow {
+            transform: translateX(4px);
+        }
+
+        /* Scroll Hint */
+        .scroll-hint {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 40px;
+            opacity: 0;
+            animation: fadeInUp 1s ease forwards, scrollBounce 2s infinite;
+            animation-delay: 1.2s, 1.2s;
+        }
+
+        .scroll-text {
+            font-size: 12px;
+            color: #666;
+            letter-spacing: 2px;
+        }
+
+        .scroll-arrow {
+            opacity: 0;
+            animation: arrowFadeIn 1s ease forwards;
+            animation-delay: 1.5s;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scrollBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+
+        @keyframes arrowFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Design Tools */
+        .header-tools {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 30px 0 20px;
+            margin-top: 100px;
+            opacity: 0;
+            animation: slideUp 0.8s ease forwards;
+            animation-delay: 1s;
+        }
+
+        .header-tools img {
+            width: 50px;
+            height: 50px;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+
+        .header-tools img:hover {
+            opacity: 1;
+            transform: translateY(-5px);
+        }
+
+        .tools-more {
+            color: #666;
+            font-size: 20px;
+            margin-left: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Gallery */
+        .project-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            padding: 16px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            aspect-ratio: 9/19.5;
+            overflow: hidden;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #E8E8ED;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Gallery Lightbox */
+        .gallery-lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 5000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gallery-lightbox.active {
+            display: flex;
+        }
+
+        .gallery-lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: background 0.3s;
+        }
+
+        .gallery-lightbox-close:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .gallery-lightbox-scroll {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .gallery-lightbox-scroll img {
+            width: 1200px;
+            max-width: 100%;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .gallery-lightbox-scroll img {
+                width: 100%;
+            }
+        }
+
+        .gallery-lightbox-scroll img:last-child {
+            margin-bottom: 0;
+        }
+
+        .gallery-lightbox-counter {
+            position: absolute;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.6);
+            font-size: 14px;
+            z-index: 10;
+        }
+
+        @media (max-width: 768px) {
+            .gallery-lightbox-scroll {
+                padding: 12px;
+            }
+        }
+        /* Stats Section */
+        .stats-section {
+            background: #FFFFFF;
+            padding: 40px 24px;
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1920px;
+            margin-left: auto;
+            margin-right: auto;
+            margin-top: 40px;
+            border-radius: 16px;
+        }
+
+        .stats-grid {
+            display: flex;
+            justify-content: center;
+            gap: 80px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            transform: translateX(-50px);
+            animation: slideInLeft 0.6s ease forwards;
+        }
+
+        .stat-item:nth-of-type(1) { animation-delay: 0.1s; }
+        .stat-item:nth-of-type(2) { animation-delay: 0.2s; }
+        .stat-item:nth-of-type(3) { animation-delay: 0.3s; }
+        .stat-item:nth-of-type(4) { animation-delay: 0.4s; }
+
+        .stat-divider {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.1), transparent);
+            align-self: center;
+        }
+
+        @keyframes fadeInRight {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #117FF3;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #5B6683;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                flex-wrap: nowrap;
+                gap: 20px;
+                justify-content: space-around;
+            }
+
+            .stat-number {
+                font-size: 24px;
+            }
+
+            .stat-label {
+                font-size: 11px;
+                white-space: nowrap;
+            }
+
+            .stat-divider {
+                display: none;
+            }
+        }
+
+/* Section Styles */
+        .section {
+            padding: 60px 0;
+        }
+
+        .section:nth-child(odd) {
+            background: var(--bg-primary);
+        }
+
+        .section:nth-child(even) {
+            background: var(--bg-card);
+        }
+
+        #skills { background: #FFFFFF; }
+        #journey { background: #F5F5F7; }
+        #featured { background: #FFFFFF; }
+        #projects { background: #F5F5F7; }
+        #stats { background: #FFFFFF; }
+
+        .section-title {
+            font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 28px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: 0.02em;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: titleFloatIn 0.6s ease forwards;
+        }
+
+        @keyframes titleFloatIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title-en {
+            font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            text-align: center;
+            color: var(--text-primary);
+            opacity: 0;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 32px;
+            animation: titleFloatIn 0.6s ease forwards;
+            animation-delay: 0.2s;
+        }
+
+        /* Skills Section */
+        .skills-list {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .skill-item {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 16px var(--shadow);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: fadeInLeft 0.6s ease forwards;
+        }
+
+        .skill-item:nth-child(1) { animation-delay: 0.1s; }
+        .skill-item:nth-child(2) { animation-delay: 0.3s; }
+        .skill-item:nth-child(3) { animation-delay: 0.5s; }
+        .skill-item:nth-child(4) { animation-delay: 0.7s; }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .skill-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px var(--shadow-hover);
+        }
+
+        .skill-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: transparent !important;
+        }
+
+        .skill-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .skill-item:hover .skill-icon img {
+            transform: translateY(-5px);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .skill-item:hover .skill-icon {
+            animation: float 0.6s ease infinite;
+        }
+
+        .skill-item .skill-icon {
+            width: 70px;
+            height: 70px;
+        }
+
+        .skill-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .skill-desc {
+            font-size: 13px;
+            color: #5B6683;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        @media (max-width: 1024px) {
+            .skills-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .skills-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Career Journey - Timeline */
+        .timeline {
+            position: relative;
+            width: 1200px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 80px;
+            top: 20px;
+            bottom: 20px;
+            width: 2px;
+            background: repeating-linear-gradient(
+                to bottom,
+                #C5D4FC 0,
+                #C5D4FC 6px,
+                transparent 6px,
+                transparent 10px
+            );
+            z-index: 0;
+        }
+
+        .timeline-item {
+            position: relative;
+            width: 100%;
+            padding: 0 0 40px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 0;
+        }
+
+        .timeline-time {
+            width: 60px;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 500;
+            color: #5B6683;
+            padding-top: 16px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            top: 0;
+            left: 71px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #117FF3;
+            border: 3px solid #fff;
+            z-index: 10;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 81, 255, 0.3);
+        }
+
+        .timeline-item:first-child .timeline-dot {
+            top: 10px;
+        }
+
+        .timeline-item:last-child .timeline-dot {
+            top: -10px;
+        }
+
+        .timeline-content {
+            flex: 1;
+            margin-left: 60px;
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-content {
+            background: var(--bg-card);
+            padding: 24px 28px;
+            border-radius: 16px;
+            box-shadow: 0 2px 16px var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            flex: 1;
+            text-align: left;
+            position: relative;
+        }
+
+        .timeline-content .new-badge {
+            display: inline-block;
+            background: #FF3B30;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+            letter-spacing: 0.5px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .timeline-content:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px var(--shadow-hover);
+        }
+
+        .timeline-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .timeline-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .timeline-right {
+            flex-shrink: 0;
+        }
+            align-items: center;
+            gap: 12px;
+        }
+
+        .timeline-right {
+            flex-shrink: 0;
+        }
+
+        .timeline-period {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .timeline-logo {
+            flex-shrink: 0;
+            width: 80px;
+            height: 40px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .timeline-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .timeline-logo svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .timeline-info {
+            flex: 1;
+        }
+
+        .timeline-period {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .timeline-title {
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .timeline-company {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .timeline-description {
+            font-size: 14px;
+            color: #5B6683;
+            line-height: 1.7;
+            margin: 0;
+            padding-left: 18px;
+            text-align: left;
+            display: inline-block;
+        }
+
+        .timeline-description li {
+            margin-bottom: 8px;
+        }
+
+        .timeline-description li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Featured Projects - Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 480px) {
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-left {
+                display: none;
+            }
+
+            .nav-menu {
+                justify-content: center;
+            }
+
+            .header {
+                padding: 120px 20px 60px;
+            }
+
+            .header-name {
+                font-size: 28px;
+            }
+
+            .header-title {
+                font-size: 14px;
+            }
+
+            .header-contact {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .contact-divider {
+                display: none;
+            }
+
+            .header-bio {
+                font-size: 14px;
+                padding: 0 10px;
+            }
+
+            .header-tools {
+                margin-top: 100px;
+                gap: 12px;
+            }
+
+            .header-tools img {
+                width: 24px;
+                height: 24px;
+            }
+
+            .scroll-hint {
+                margin-top: 20px;
+            }
+
+            .section-title {
+                font-size: 20px;
+            }
+
+            .timeline {
+                padding: 10px;
+            }
+
+            .timeline::before {
+                left: 15px;
+            }
+
+            .timeline-dot {
+                left: 6px;
+                top: 0;
+                width: 18px;
+                height: 18px;
+            }
+
+            .timeline-item:first-child .timeline-dot {
+                top: 5px;
+            }
+
+            .timeline-item {
+                padding-left: 40px;
+            }
+
+            .timeline-time {
+                font-size: 12px;
+                color: #117FF3;
+            }
+
+            .timeline-content {
+                padding: 15px;
+            }
+
+            .timeline-title {
+                font-size: 15px;
+            }
+
+            .timeline-company {
+                font-size: 13px;
+            }
+
+            .timeline-description {
+                font-size: 13px;
+            }
+
+            .project-item {
+                padding: 16px;
+            }
+
+            .project-item-title {
+                font-size: 15px;
+            }
+
+            .project-item-subtitle {
+                font-size: 12px;
+                display: inline;
+                margin-left: 8px;
+            }
+
+            .project-item-period {
+                font-size: 12px;
+                display: block;
+                margin-left: 0;
+                margin-top: 4px;
+                color: var(--text-tertiary);
+            }
+
+            .project-item-description {
+                font-size: 13px;
+                line-height: 1.6;
+            }
+
+            .project-item-header {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            /* Mobile Menu */
+            .nav-mobile-header {
+                display: flex;
+                align-items: center;
+            }
+
+            .nav-menu-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 40px;
+                height: 40px;
+                background: none;
+                border: none;
+                cursor: pointer;
+                color: var(--text-primary);
+            }
+
+            .nav-left {
+                display: none;
+                position: absolute;
+                top: 56px;
+                left: 0;
+                right: 0;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(12px);
+                flex-direction: column;
+                padding: 16px;
+                gap: 0;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            }
+
+            .nav-left.active {
+                display: flex;
+            }
+
+            .nav-left .nav-item {
+                padding: 12px 16px;
+                border-bottom: 1px solid #eee;
+                position: relative;
+            }
+
+            .nav-left .nav-item:last-child {
+                border-bottom: none;
+            }
+
+            .nav-left .nav-item.active::after {
+                width: 35%;
+                left: 0;
+            }
+
+            .nav-right {
+                margin-left: auto;
+            }
+        }
+
+        .project-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 16px var(--shadow);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .project-card:nth-child(1) { animation-delay: 0.1s; }
+        .project-card:nth-child(2) { animation-delay: 0.2s; }
+        .project-card:nth-child(3) { animation-delay: 0.3s; }
+        .project-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .project-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 48px var(--shadow-hover);
+            cursor: pointer;
+        }
+
+        /* Portfolio Modal */
+        .portfolio-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 3000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .portfolio-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+        }
+
+        .portfolio-modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .portfolio-modal.active .portfolio-modal-content {
+            transform: scale(1);
+        }
+
+        .portfolio-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .portfolio-modal-image {
+            max-width: 100%;
+            max-height: 70vh;
+            display: block;
+        }
+
+        .portfolio-modal-info {
+            padding: 24px;
+            text-align: left;
+        }
+
+        .portfolio-modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .portfolio-modal-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .portfolio-pdf-link {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 10px 20px;
+            background: var(--accent);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+
+        .portfolio-pdf-link:hover {
+            background: var(--accent-hover);
+        }
+
+        /* PDF Viewer */
+        .portfolio-modal-full {
+            width: 95%;
+            max-width: 900px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .portfolio-modal-body {
+            display: none;
+        }
+
+        .portfolio-modal-body.active {
+            display: block;
+        }
+
+        .portfolio-pdf-viewer {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .pdf-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 16px;
+            background: #f5f5f5;
+            border-bottom: 1px solid #eee;
+        }
+
+        .pdf-prev, .pdf-next {
+            padding: 8px 16px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .pdf-prev:hover, .pdf-next:hover {
+            background: var(--accent-hover);
+        }
+
+        .pdf-page-info {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .pdf-canvas {
+            flex: 1;
+            width: 100%;
+            overflow: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .project-image {
+            width: 100%;
+            padding-top: 50%;
+            background: linear-gradient(135deg, #E8E8ED 0%, #D1D1D6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-image img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .project-card:hover .project-image img {
+            transform: scale(1.08);
+        }
+
+        .project-image::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0,113,227,0.1) 0%, rgba(0,113,227,0.05) 100%);
+        }
+
+        .project-image svg {
+            width: 48px;
+            height: 48px;
+            color: var(--text-tertiary);
+            opacity: 0.5;
+        }
+
+        .project-content {
+            padding: 24px;
+        }
+
+        .project-number {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 8px;
+            letter-spacing: 0.1em;
+        }
+
+        .project-name {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .project-name .name-text {
+            display: block;
+            transition: color 0.3s ease;
+        }
+
+        .project-card:hover .project-name .name-text {
+            color: #117FF3;
+        }
+
+        .project-date {
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        .project-name::before {
+            display: none;
+        }
+
+        .project-link {
+            display: inline-block;
+            padding: 6px 16px;
+            background: transparent;
+            color: var(--accent);
+            text-decoration: none;
+            border-radius: 0;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .project-link:hover {
+            opacity: 0.7;
+            transform: translateY(-1px);
+        }
+
+        /* Gallery Button */
+        .gallery-open-btn {
+            display: inline-block;
+            padding: 6px 16px;
+            background: transparent;
+            color: var(--accent);
+            text-decoration: none;
+            border: none;
+            border-radius: 0;
+            font-size: 13px;
+            font-weight: 500;
+            transition: opacity 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gallery-open-btn:hover {
+            opacity: 0.7;
+        }
+
+        .project-desc {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 14px;
+            color: #5B6683;
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+
+        .project-desc::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background: url('title-icon-2.png') no-repeat center center;
+            background-size: contain;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .project-desc:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Participated Projects - List */
+        .projects-list {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .project-item {
+            background: var(--bg-card);
+            padding: 28px 32px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 16px var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .project-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .project-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .projects-more {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-tertiary);
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        .project-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px var(--shadow-hover);
+        }
+
+        .project-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .project-item-header > div {
+            flex: 1;
+        }
+
+        .project-item-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .project-item-title::before {
+            content: '';
+            width: 14px;
+            height: 14px;
+            background: url('title-icon.png') no-repeat center center;
+            background-size: contain;
+            flex-shrink: 0;
+        }
+
+        .project-item-subtitle {
+            font-size: 13px;
+            color: #5B6683;
+            font-weight: 400;
+            margin-left: 8px;
+        }
+
+        .project-item-period {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            white-space: nowrap;
+            margin-left: 16px;
+        }
+
+        .project-item-description {
+            font-size: 15px;
+            color: #5B6683;
+            line-height: 2;
+            text-align: left;
+        }
+
+        .project-item-description strong {
+            color: #081f5c;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 60px 0;
+            text-align: center;
+            color: var(--text-tertiary);
+            font-size: 14px;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .section {
+                padding: 40px 0;
+            }
+
+            .section-title {
+                font-size: 24px;
+                margin-bottom: 32px;
+            }
+
+            .header-name {
+                font-size: 32px;
+            }
+
+            .header {
+                padding: 60px 0 40px;
+            }
+
+            .header-avatar {
+                width: 80px;
+                height: 80px;
+            }
+
+            .header-contact {
+                justify-content: center;
+                gap: 12px;
+            }
+
+            .contact-divider {
+                display: none;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .project-card .project-image {
+                height: 160px;
+            }
+
+            .project-item {
+                padding: 20px;
+            }
+
+            .project-item-header {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .project-item-period {
+                margin-left: 0;
+            }
+
+            .timeline {
+                padding-left: 0;
+            }
+
+            .timeline-content {
+                padding: 20px;
+            }
+
+            .timeline-header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .timeline-logo {
+                width: 64px;
+                height: 32px;
+            }
+
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item {
+                flex-direction: column;
+                padding-left: 50px;
+                gap: 8px;
+            }
+
+            .timeline-time {
+                width: 100%;
+                text-align: left;
+                font-size: 12px;
+            }
+
+            .timeline-dot {
+                left: 11px;
+                top: 0;
+            }
+
+            .timeline-content {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .project-item {
+                padding: 16px;
+            }
+
+            .project-item-header {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .project-item-title {
+                font-size: 16px;
+            }
+
+            .project-item-period {
+                font-size: 12px;
+                margin-left: 0;
+            }
+
+            .project-item-description {
+                font-size: 14px;
+            }
+        }
+
+        /* Timeline responsive */
+        @media (max-width: 1100px) {
+            .timeline {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .timeline::before {
+                left: 80px;
+            }
+
+            .timeline-dot {
+                left: 72px;
+            }
+
+            .timeline-time {
+                width: 60px;
+                font-size: 13px;
+            }
+
+            .timeline-content {
+                max-width: 100%;
+                margin-left: 60px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .timeline {
+                padding: 20px 0;
+            }
+
+            .timeline::before {
+                left: 20px;
+                top: 20px;
+                bottom: 20px;
+            }
+
+            .timeline-item {
+                flex-direction: column;
+                position: relative;
+            }
+
+            .timeline-time {
+                width: 100%;
+                text-align: left;
+                position: relative;
+                top: 0;
+                left: 0;
+                padding-top: 0;
+                padding-bottom: 8px;
+                font-size: 14px;
+                color: #117FF3;
+                font-weight: 600;
+            }
+
+            .timeline-dot {
+                left: 11px;
+                top: 10px;
+                width: 18px;
+                height: 18px;
+            }
+
+            .timeline-content {
+                padding: 20px;
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Menu -->
+    <nav class="nav-menu">
+        <div class="nav-container">
+            <div class="nav-mobile-header">
+                <button class="nav-menu-toggle" id="navMenuToggle">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="nav-left" id="navLeft">
+                <a href="#home" class="nav-avatar" id="navAvatar">
+                    <img src="avatar.png" alt="吴聪">
+                </a>
+                <a href="#home" class="nav-item active">关于我</a>
+                <a href="#journey" class="nav-item">我的履历</a>
+                <a href="#featured" class="nav-item">我的作品集</a>
+                <a href="#projects" class="nav-item">我的项目</a>
+            </div>
+            <div class="nav-right">
+                <a href="#" class="nav-item" id="contactBtn">📮 联系我</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Portfolio Modal -->
+    <div class="portfolio-modal" id="portfolioModal">
+        <div class="portfolio-modal-content portfolio-modal-full">
+            <button class="portfolio-modal-close">&times;</button>
+            <div class="portfolio-modal-body">
+                <img class="portfolio-modal-image" src="" alt="">
+                <div class="portfolio-modal-info">
+                    <h3 class="portfolio-modal-title"></h3>
+                    <p class="portfolio-modal-desc"></p>
+                </div>
+            </div>
+            <div class="portfolio-pdf-viewer" id="pdfViewer" style="display:none;">
+                <div class="pdf-controls">
+                    <button class="pdf-prev">← 上一页</button>
+                    <span class="pdf-page-info">第 <span class="pdf-current-page">1</span> / <span class="pdf-total-pages">1</span> 页</span>
+                    <button class="pdf-next">下一页 →</button>
+                </div>
+                <canvas class="pdf-canvas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <h3 class="modal-title">联系我</h3>
+            <div class="contact-list">
+                <div class="contact-row" data-copy="+86 15735187045">
+                    <div class="contact-row-icon">📱</div>
+                    <div class="contact-row-text">
+                        <div class="contact-row-label">手机</div>
+                        <div class="contact-row-value">+86 157 3518 7045</div>
+                    </div>
+                </div>
+                <div class="contact-row" data-copy="996396457@qq.com">
+                    <div class="contact-row-icon">✉️</div>
+                    <div class="contact-row-text">
+                        <div class="contact-row-label">邮箱</div>
+                        <div class="contact-row-value">996396457@qq.com</div>
+                    </div>
+                </div>
+                <div class="contact-row" data-copy="Mario1_3">
+                    <div class="contact-row-icon">💬</div>
+                    <div class="contact-row-text">
+                        <div class="contact-row-label">微信</div>
+                        <div class="contact-row-value">Mario1_3</div>
+                    </div>
+                </div>
+                <div class="wechat-qr">
+                    <img src="wechat-qr.png" alt="微信二维码">
+                    <p class="wechat-tip">扫码加我微信</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="header" id="home">
+        <canvas id="headerParticles"></canvas>
+        <div class="container">
+            <div class="header-content">
+                <div class="header-avatar">
+                    <img src="avatar.png" alt="吴聪">
+                </div>
+                <h1 class="header-name">Hi～ 我叫吴聪 <span class="wave-hand">👋</span></h1>
+                <p class="header-title">🎨 用户体验设计师</p>
+                <div class="header-contact">
+                    <span class="contact-item" data-copy="山西财经大学·环境艺术设计">🎓 山西财经大学·环境艺术设计</span>
+                    <span class="contact-divider">·</span>
+                    <a href="tel:+8615735187045" class="contact-link" data-copy="+86 15735187045">📱 +86 157 3518 7045</a>
+                    <span class="contact-divider">·</span>
+                    <a href="mailto:996396457@qq.com" class="contact-link" data-copy="996396457@qq.com">✉️ 996396457@qq.com</a>
+                                    </div>
+                <p class="header-bio" id="headerBio">帮助产品上得了线，推广品牌下得了海</p>
+                <a href="#featured" class="cta-button">查看作品集 <span class="cta-arrow">→</span></a>
+                <div class="scroll-hint">
+                    <span class="scroll-text">向下滚动</span>
+                    <div class="scroll-arrow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 5 L12 19 M12 19 L6 13 M12 19 L18 13" stroke="#FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <defs>
+                                <linearGradient id="arrowGradient" x1="12" y1="5" x2="12" y2="19">
+                                    <stop offset="0%" stop-color="rgba(255,255,255,0.2)"/>
+                                    <stop offset="100%" stop-color="rgba(255,255,255,1)"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+                <div class="header-tools">
+                    <img src="sketch.png" alt="Sketch">
+                    <img src="figma.png" alt="Figma">
+                    <img src="22.png" alt="Photoshop">
+                    <img src="33.png" alt="Illustrator">
+                    <img src="ae-logo.png" alt="After Effects">
+                    <img src="55.png" alt="Premiere Pro">
+                    <span class="tools-more">...</span>
+                </div>
+            </div>
+        </div>
+
+    </header>
+
+    <!-- Stats Section -->
+    <section class="stats-section" id="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number">7年+</span>
+                    <span class="stat-label">💼 工作经验</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number">40+</span>
+                    <span class="stat-label">📁 历史项目</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number">4套</span>
+                    <span class="stat-label">🧩 企业级组件库搭建</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number">95%+</span>
+                    <span class="stat-label">🎯 上线还原度</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section class="section" id="skills">
+        <div class="container">
+            <h2 class="section-title" style="animation-delay: 0.1s;">我的<span style="color:#117FF3">能力</span></h2>
+            <p class="section-title-en">Skills</p>
+            <div class="skills-list">
+                <div class="skill-item">
+                    <img class="skill-icon" src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2Fcc120e87d1b35f674b0fc6bc296c93c1c6042669b796736ec47ba2e47a4bb448..png?Expires=1775014774&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=efVfyhGxDOspSXbqpaWs83Mdj2o%3D" alt="设计工具">
+                    <h3 class="skill-title">设计工具</h3>
+                    <p class="skill-desc">精通使用Axure、Sketch、Figma、Photoshop、Illustrator、After Effects等，掌握组件化设计、样式库搭建，能高效完成用户体验设计、图标设计、界面设计、平面设计等</p>
+                </div>
+                <div class="skill-item">
+                    <img class="skill-icon" src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2Fe8e1dd6f5e6a6d72a5195e76fe3b56cf2f50d470bc7c5deebc810a6c3ed3a302..webp?Expires=1775012462&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=qiVae3lbF3AA0RmWkHIL3B6TCkU%3D" alt="UX能力">
+                    <h3 class="skill-title">UX能力</h3>
+                    <p class="skill-desc">具备完整 UX 设计能力，擅长用户研究、需求拆解与交互设计，可独立输出原型并搭建组件系统，优化 B 端流程体验，推动设计落地与体验迭代；</p>
+                </div>
+                <div class="skill-item">
+                    <img class="skill-icon" src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2F2ac2bdffd4d941eb2014916abba308f0f4f7775a389a8b216f0bc29746a5c9bf..png?Expires=1775014827&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=3rEnUaBdzID0zSpM24H810fB6yE%3D" alt="AI能力">
+                    <h3 class="skill-title">AI能力</h3>
+                    <p class="skill-desc">了解当下主流AI产品，结合AI工具高效赋能设计，提升产品品质和提高工作效率</p>
+                </div>
+                <div class="skill-item">
+                    <img class="skill-icon" src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2F78a9d282c636027a9f07d288b808f5a33656558946db5f991fe2ebbc3f6724ca..png?Expires=1775014827&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=FXR%2F%2BksT%2Bw2kwm2ndhsZMh85PTc%3D" alt="组件库搭建">
+                    <h3 class="skill-title">组件库搭建</h3>
+                    <p class="skill-desc">具备企业级UI组件库从0到1的系统搭建能力，沉淀可复用设计资产，统一设计与开发交付标准，有效降低重复设计消耗提升团队协作效率与产品迭代交付速度</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Career Journey Section -->
+    <section class="section" id="journey">
+        <div class="container">
+            <h2 class="section-title" style="animation-delay: 0.1s;">我的<span style="color:#117FF3">履历</span></h2>
+            <p class="section-title-en">Resume</p>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-time">2023.08 - 2026.01</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <div class="timeline-left">
+                                <div class="timeline-logo">
+                                    <img src="logo-52.png" alt="中国电科52所">
+                                </div>
+                                <div class="timeline-info">
+                                    <p class="timeline-company">中国电子科技集团有限公司第五十二研究所<span class="new-badge">NEW</span></p>
+                                    <h3 class="timeline-title">高级UI设计师</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="timeline-description">
+                            <li>设计规范与资产平台建设：统筹制定 UI 控件与前端组件规范，搭建企业级设计资源平台与跨平台组件库，统一视觉与交互标准，覆盖多产品线；</li>
+                            <li>主导企业级 SaaS 平台全链路 UX/UI 设计：深度介入用户研究、需求评审、产品评审、视觉设计及验收全阶段，推动设计方案从0到1落地；</li>
+                            <li>复杂场景UX/UI设计：深度参与军工仿真推演、装备控制、战场态势等高复杂度场景的需求分析与业务拆解，优化界面布局与交互流程；</li>
+                            <li>售前设计支撑：配合售前完成招投标设计支持，从 UX 视角优化产品流程与功能呈现；</li>
+                            <li>动效与宣传物料：负责产品动效设计，宣传视频剪辑与视觉优化，输出品牌化宣传素材；</li>
+                            <li>可视化界面设计：针对各类物联监控设备，设计可视化界面与交互方案，提升数据可读性与操作体验。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-time">2021.05 - 2023.06</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <div class="timeline-left">
+                                <div class="timeline-logo">
+                                    <img src="logo-lingjian.png" alt="领见科技">
+                                </div>
+                                <div class="timeline-info">
+                                    <p class="timeline-company">浙江领见科技有限公司</p>
+                                    <h3 class="timeline-title">高级UI设计师</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="timeline-description">
+                            <li>深度参与用户调研与需求分析，系统梳理业务流程与用户痛点，结合数据反馈驱动体验迭代，有效降低需求偏差；</li>
+                            <li>主导搭建 UI/UX 统一设计规范与组件库，统一视觉、交互与操作标准，提升设计复用率与开发还原效率；</li>
+                            <li>基于产品定位持续制定并迭代 UI 视觉规范与 UX 交互规范，保障多轮迭代后体验风格的连贯性；</li>
+                            <li>独立负责 PC 端、移动端及数据可视化驾驶舱全链路 UI/UX 设计，覆盖界面布局、信息层级、交互逻辑与动效；</li>
+                            <li>支撑商业化运营，输出 Banner、2.5D 插画、宣传海报等多类物料，强化品牌识别度。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-time">2018.09 - 2021.02</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <div class="timeline-left">
+                                <div class="timeline-logo">
+                                    <img src="logo-mio.png" alt="米奥兰特">
+                                </div>
+                                <div class="timeline-info">
+                                    <p class="timeline-company">浙江米奥兰特商务会展股份有限公司</p>
+                                    <h3 class="timeline-title">交互设计师</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="timeline-description">
+                            <li>负责海外买家端（移动端 + PC 端）UI/UX 全流程设计，系统开展海外用户调研，针对性优化交互流程与操作路径；</li>
+                            <li>主导国内供应商端（移动端 + 管理后台）界面与交互设计，深度梳理业务流程、重构信息架构，简化核心操作链路；</li>
+                            <li>承接活动海报、Banner、线下物料等全场景创意设计，统一品牌视觉规范，保障多场景物料风格一致；</li>
+                            <li>主导搭建并落地 UI/UX 设计规范与组件体系，建立可复用设计资产库，显著提升团队协作效率；</li>
+                            <li>参与产品全生命周期，建立用户反馈与行为数据收集机制，形成「研究—设计—验证—优化」闭环；</li>
+                            <li>协同产研团队，建立设计还原验收与体验走查机制，确保上线产品与设计方案高度一致。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Projects Section -->
+    <section class="section" id="featured">
+        <div class="container">
+            <h2 class="section-title" style="animation-delay: 0.2s;">我的<span style="color:#117FF3">作品集</span></h2>
+            <p class="section-title-en">Portfolio</p>
+            <div class="projects-grid">
+                <div class="project-card">
+                    <div class="project-image">
+                        <img src="project-1-new.jpg" alt="林技推广小程序">
+                    </div>
+                    <div class="project-content">
+                        <h3 class="project-name">
+                            <span class="name-text">移动端设计</span>
+                        </h3>
+                        <p class="project-desc">建阳林业小程序</p>
+                        <div class="gallery-data" style="display:none">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F65a109455dc5e3831c6737f9bfa010defbc002cc592346c09a205a6cb6b79c89..png?Expires=1774965496&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=hbu0uo9%2BGd9Dpz9DeV2RyJHy9SQ%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fdc154b657ac4907b9ad56f2d8329006bbf472dcf0096a18100c34c4340152155..png?Expires=1774965496&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=8pJ0O1pL1RfQLTKBi6%2BbNMbjMgA%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F8a60070248fe367f05cc947f491cd7d66d09e2d2dd22b01900a52ff590a48ed8..png?Expires=1774965497&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=HborUMXPn%2FyDeLy0V7QTw19Lcks%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F56c132049666a9e2986603362ebc416d7d57d1b8e26714ff83a381b6d31746f6..png?Expires=1774965498&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=EKXnL3RkCzdtUXb7yRoTIIi%2Brtc%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F74a8cef3d13b5ec3e05da2ec09bbe26cd58f06935a061ace266281731ff45d24..png?Expires=1774965498&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=uHGeoAzZHMZ4ZiW%2F2ZA2tfWq9aM%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Ff64f79115e5368464d47723b576ecf2fd89f5e56df0f27b8dffe4d0e3b3a18a6..png?Expires=1774965499&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=%2FQwDuRbRzQE0S6Jb7i5H8wW71jI%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Ff38ceef87937e2fe257ee987fae1a288174b4c341f1ef1333edcac751413fdd6..png?Expires=1774965500&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=r8avGitNVZHBMnvyD%2BJRQ6ESM4A%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F7c56139e0ff2ef31bfe23eec5f5b3b9b17dce46bd2064d73f3ed8b2e1ba44c02..png?Expires=1774965500&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=gS6Pw0mtLyNfjQsVyqQna6Cu2k8%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fe7ecedf04e6751979e6b04fcd18a534430537097fac3c718d5ad7a74aa7c709f..png?Expires=1774965501&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=Cyio1hshyY8cXm%2FlILsNrfAxkEg%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2F613134ea74b4a05bafd440c775d32a66936ec35330b8e026a7cda39f2c7f29dc..png?Expires=1775025733&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=gBLPKruJxFSzBY%2BWEVY7GxrjLFM%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2Fc2fc2f193adae3050d7364845e05de301df03db543351b6c4ec4c03b896e79cc..png?Expires=1775025734&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=N%2F2WCNaAerCUMmStFpYxV%2FKuljY%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F0334fa6d51318667a154f129eea4624a7db95687567e320f0ecf1ba37631fd1d..png?Expires=1774965839&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=thcHUtaYXAfVnbMosSEKRKEOgkc%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F51628ab061c0a228856c34a9b85ae148f970954a253205b722d73db12e12e213..png?Expires=1774965840&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=ypdsWts0%2BSD06e3UQ1SRH0AdlAg%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F63b17176171a6bc95e6572bcc208e1b849cf7ededbe5fa0126b13c23fdc1a3c5..png?Expires=1774965841&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=abO%2FLk7g1egiUagQCyFCECRtjEw%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2F0941519cc8edfe0accf63d85f4cd81db8aac411eb26c9e57dc0de4298f3eaaa4..png?Expires=1775029923&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=DDddnI2uD%2BHnFQiEsKtkxIani1g%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2F7e33d8ac15bed912050c69c636a3cf00e7bfc9fde61cc73bb40c48b706809069..png?Expires=1775029924&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=ijHghXYVQRrJbUr%2BzWkT5s3oAYM%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2Ff92d5a5bbd2ad80fd97e61a6a2b66bfa659b1b1f1d6986bc7e9a6121ff586a2c..png?Expires=1775029924&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=bhyT8CzDwUEmyxT2YodYSU1bGf8%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2F4911728562a4000149839a9ffa693f042dbbb90ea85ba41c400e695362304016..png?Expires=1775029925&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=Vc3L1CurDOjZnRM4fP6rKhOyW%2FI%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2Fd61d52d177a8e3d1dde80a9ebad8d1768968bbdb04dd543962770bbc8a16739d..png?Expires=1775029925&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=QcxxDOMz9Fn6PAclnMhlWdRsaPk%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2F926824cceb20634d9d820820c4ef8f35e30b3b8176e66ddecb979e7941055437..png?Expires=1775029926&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=822rBbLFUjQQx4eHjepuNxfzg80%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2Fc8629cb83a865ee24677774ec16de795c548c5ab1bc901a59e0c7b41a12e74d1..png?Expires=1775029927&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=KTeDKnhmy0R6KRgpMsJmXT6%2BRWQ%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2F07da3eac9fd72d7b59e1850b93329e55427792a8e719d3d56ad2bd9defeb5ed1..png?Expires=1775029927&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=82hkioha4KOFGHFga32dv5Pd87k%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2F281809d50f75164f7df39aacd426b97c5ad71cb871bd45fe38419819364e4052..png?Expires=1775029928&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=HMHKKneelESmf23dqv5t3aBKocs%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2Ffd870cbdd631a8d239d32f5db9cd63880a0247e40319ed73bdc1552791982c7a..png?Expires=1775029929&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=vCn5g%2BdkNj9uYjDQfBtRR8YCNIo%3D">
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-image">
+                        <img src="project-2-new.jpg" alt="Web端设计">
+                    </div>
+                    <div class="project-content">
+                        <h3 class="project-name">
+                            <span class="name-text">Web 端设计</span>
+                        </h3>
+                        <p class="project-desc">管理后台设计</p>
+                        <p class="project-desc">技术官网设计</p>
+                        <div class="gallery-data" style="display:none">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fede8d50482705529a96930e031cc92d4a539aa6b0a9c3c5aef16ba3c3360775f..png?Expires=1774965127&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=bRddWAAjWN5lEfA7uljQ0vCmcn4%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F851ee83d48416f82842fdbe4aba89bb8c152741180934468db3c127d8f10d144..png?Expires=1774965128&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=bo3MGEqSH5hZbNQougOpM8cQKiU%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F14505997663f3cf894954469a530fb9ab4eb39d3011f7bd7da9c1960d5ba5195..png?Expires=1774965129&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=EgTIF7omZVcK7zkdlLZ688sEn2w%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F0ce43605b6e0fc58b3c8065ba143167e74701c6915ff61b9e6387f2cb092b58d..png?Expires=1774965129&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=%2Fcx2hFekktDTesAclmWHcRwnQes%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F0d4f80c05dfadc376678375c36c49907a68cfc1edba83b791823416327627319..png?Expires=1774965130&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=8YcEHsIilETDcuDt0wcb5C7yxG0%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F7f4f696e31fdd589b4ec8d08b0dbc27a89bc9c3ce5471788d86a69697ae6aafb..png?Expires=1774965131&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=FlPrWZ8CUQBHYXVr29GFHpYGoQE%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fdc4400abfb93efd35a9ab032563cf2faef895225f79a0a36a797edf0f037de3c..png?Expires=1774965131&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=IUP9ObWh8CsKTI1su2PHvh46zhk%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fd39749ddfd7b5e9ffee33987b24efd3b70cc93930f668893c1c7b5f01b2d1a66..png?Expires=1774965132&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=0T1Td0eCtgEczS7L3S7kU%2FjsbnE%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F7e6552444d670bba00db3aafdc8a7fe6766126e6fef8558e42e243a561bebefa..png?Expires=1774965133&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=EzeEtZqnkwOI%2BTmDUXhej%2BCsQeQ%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F4698d713b8bcf3193dcb6a1add8a98964bd2d626a282671e7cc2f53acf1c1287..png?Expires=1774965301&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=P0iBU3nut3TzK5KAR1jocSjRLNo%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F9db0df4ae169da5401f8df2b2c19447f9d60ffd63035a95ec85c7668fe82ff06..png?Expires=1774965302&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=BUb7VBt5HRKlxBFdz0oUvr30eCA%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F320f9b9db0c36253a5c281b8b68f022e04798f768c593210e39a77f6703b70b9..png?Expires=1774965302&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=VwfZbm56PSWJJn%2FAjT1WtFlkC2Y%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fd5fd841359cbb322aa3161b9e37e0aab26c459d9f4497b69f3e44c85892cef93..png?Expires=1774965303&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=l6V8yGENG6laEj1vYJozWQUz7jg%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F75d78e1a0d4c3c723afb18a896abfcfa5f5759720651db2b6d28568965d0ed3d..png?Expires=1774965303&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=NJq4gozpy8gIYPQOoaYKq756ApM%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fbea6ce859c65cd52d56392840d9c15cf4610c784fce0ff0dfb048a166415648c..png?Expires=1774965304&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=GGLMCIE6U3tksdT5JAoTBWnnIa8%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2F6e227c854d2e1432a237a94424c14f4617d13c6cfc16dfbb8178f252800f1fe5..png?Expires=1775026215&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=3X2HYiPr374RWnByA9FnzY35Exg%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2Fccc6a78bdd7694382cb5e122d59e3a10f29cbf7763f2edc51701bc0bf36ac805..png?Expires=1775026216&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=bOgCCuwpjw%2F6tqmIy3tT4hgqR9Q%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fa41feb1cbe2b791f77e7b5a9c7360c3786b9a167bd8e81b975f6042b5be93dd3..png?Expires=1774965305&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=kgNeOlCw3%2FI9QU345Iy383yNoJo%3D">
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-image">
+                        <img src="project-3.jpg" alt="可视化设计">
+                    </div>
+                    <div class="project-content">
+                        <h3 class="project-name">
+                            <span class="name-text">可视化设计</span>
+                        </h3>
+                        <p class="project-desc">Dashboard 设计</p>
+                        <div class="gallery-data" style="display:none">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fd21b7740b8c9487699f749b6df454bd68d922d25de96f4b8485912e4ceefa902..png?Expires=1774969265&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=k41t5KdDFWwkTp%2FB1HcFFwhMZ9A%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F3317ca3594fdbe1490bb74e541b8c0cdb08b623b16155098a153a708700767d8..png?Expires=1774969266&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=%2F2CrsfixzKz6MyNPHYN868qqWgQ%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Ff43bddf51ccf79715e9c338b5cfdde6cef13331a3dfcca58c32e63d014d97fce..png?Expires=1774969266&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=MYU%2BdxvDZZyD91GvU94VOqMiteE%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F1aae1bbd1dc44fe08ed84e1147d6b749782ddb7700f44af7898c8184a42d1d77..png?Expires=1774969267&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=%2F5Cq1fBxYcO6Z5U9PvV7jqPnMuE%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F646a3d82cfba30971cfe619cdd38af349aa8dee30e807ce33ef039d773b19a36..png?Expires=1774969267&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=VpZUWobbUAg9EspfA7qBfVhX%2Bs8%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F18339644d331503324039ce50f9f1e974beb3df3587f42bc185300780444b99e..png?Expires=1774969268&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=z9czjEF4g97WNvNNxrG5E%2FC7V%2Fw%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fd302404c9ca7d6018f0bef554a0aa45ec4e1fa6f36a3a5ba6886624b0f35742b..png?Expires=1774969269&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=y2dAw%2BKvdvf%2BL%2BaCT48Ajjnwn58%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F201f2fcd700feec322521e77c94e2737b78f8aceda551493d41afa2da224962a..png?Expires=1774969270&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=NmMAbRpHdR9lxFenMJZViMYjy2k%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F3e6417f63826b83c56ab682ade0e17e13a9da06e5234af68dab386c5ac3b3b6f..png?Expires=1774969270&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=SZnxXm%2F7uo5U%2Foq6Qi1eT%2FrnGpY%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F9864aacb4c9e6cd18f6bb57aa4a770afdd91a019bffb5c11008f861ce6ddc23a..png?Expires=1774969846&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=yakVgNyDcwabBLq1tI7e4gQ6Kec%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Ffaa20daf86ca27afc2158bbe7cc4dd9f1b04590c19d6a3cf61d8ef9975f56546..png?Expires=1774969847&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=gzciK5CbO7%2BJ0aSsprXkqJeHoyA%3D">
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-image">
+                        <img src="project-4.png" alt="其他设计">
+                    </div>
+                    <div class="project-content">
+                        <h3 class="project-name">
+                            <span class="name-text">其他设计</span>
+                        </h3>
+                        <p class="project-desc">海报设计</p>
+                        <p class="project-desc">物料设计</p>
+                        <div class="gallery-data" style="display:none">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2F4fd53c3ea8b975c0dd16aa27f08ccbcc62698fc6ca9716f6a098e30033427c2a..png?Expires=1774970091&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=UOURirRqYLj5WlJBW2VThzWdlNs%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fe551c04221145620437302515691d477b4206d41a2eade4423da4bfc86782c39..png?Expires=1774970092&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=llPykEBktJpcsmpdSZBKC2pqydk%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fa86b0d6fcbf6b039956b9b6939b8375c9ce3fc2e0947527ea86dac234963fcc1..png?Expires=1774970093&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=79YmpMmUJw77lXy2pagnIsD1RUA%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2Ff13049d219a5f3c445a012fd4c5450aa50fa255bf62667567a3032b853233ab4..png?Expires=1775026932&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=JKxAwQJ9XcpLN3rbw86PsoYpGPU%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-31%2FMiniMax-M2.5%2F2028663030929170813%2F457a0c2631390c106e33b22f8ac7f9245d7dd393e08925d972173c371078e76b..png?Expires=1775026932&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=dz90GNuqszs4RCxq0j0tj2765kU%3D">
+                            <img src="https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-03-30%2FMiniMax-M2.5%2F2028663030929170813%2Fdce7e474b66d1f139dba1dec5200589429b8ecefc0724485416af6c0d4694d29..png?Expires=1774970094&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=5yvnTPh4HiquRL0wXGz3go8MKe0%3D">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Participated Projects Section -->
+    <section class="section" id="projects">
+        <div class="container">
+            <h2 class="section-title" style="animation-delay: 0.3s;">我的<span style="color:#117FF3">项目</span></h2>
+            <p class="section-title-en">Projects</p>
+            <div class="projects-list">
+                <div class="project-item">
+                    <div class="project-item-header">
+                        <div>
+                            <h3 class="project-item-title">反无人机视频监控平台 <span class="project-item-subtitle">G端物联网可视化平台</span></h3>
+                        </div>
+                        <span class="project-item-period">2025.03 - 2026.01</span>
+                    </div>
+                    <p class="project-item-description"><strong>【项目背景】</strong>该平台是公司基于为客户安装的反无人机设备提供的视频监控平台，平台核心功能是提供无人机、空飘物、航空器的实时监测、数据反馈及异常预警等服务，保障监控场景的空域安全。</p>
+                    <p class="project-item-description"><strong>【项目职能】</strong>负责该反无人机视频监控平台的UI/UX全流程设计，前期开展用户需求调研与业务场景拆解，梳理用户操作习惯、核心使用路径及监控场景痛点；结合UX设计逻辑，优化信息架构、界面层级与交互流程，输出符合监控场景需求的产品界面，兼顾操作便捷性与监控效率，同时配合团队完成设计落地与体验迭代，确保界面贴合用户使用习惯、满足空域监控核心需求。</p>
+                    <p class="project-item-description"><strong>【项目成果】</strong>设计方案顺利落地并通过客户验收，核心操作路径清晰、监控信息可读性强；经过多次沟通，开发还原度高；获客户对产品易用性与监控体验的正向反馈，成功支撑空域安全监控业务实际落地运营。在用户反馈体验问题后，积极修改，并得到用户再次满意的答复。</p>
+                </div>
+                <div class="project-item">
+                    <div class="project-item-header">
+                        <div>
+                            <h3 class="project-item-title">御疆物联SaaS平台 <span class="project-item-subtitle">软件服务平台</span></h3>
+                        </div>
+                        <span class="project-item-period">2024.09 - 2025.10</span>
+                    </div>
+                    <p class="project-item-description"><strong>【产品描述】</strong>该平台是公司提供的软件服务平台，作为公司硬件设备的配套软件，服务对象为购买公司硬件设备的用户，核心汇聚视频上墙、实时预览人脸监控、车辆监控、全系感知、门禁监控等多元化监控服务，实现各类监控场景的一体化管理，助力用户高效开展监控工作。</p>
+                    <p class="project-item-description"><strong>【主要职能】</strong>负责该设备配套软件服务平台的整体UI/UX界面设计工作，前期对接用户与业务需求，梳理核心使用场景、用户操作习惯及监控场景痛点；制定贴合平台定位与监控场景的UI/UX设计规范，统一设计标准与交互逻辑；完成全平台界面设计，优化信息架构与操作流程，兼顾监控场景的实用性、操作便捷性与视觉统一性，推动设计规范落地，配合相关团队保障设计还原度，助力产品高效交付。</p>
+                    <p class="project-item-description"><strong>【项目成果】</strong>全平台 UI/UX 设计方案顺利落地，完整覆盖视频上墙、人脸监控、车辆监控、全系感知、门禁监控等多元监控场景；设计规范体系建立后，统一了全平台视觉与交互标准，有效提升团队协作效率与开发还原度；信息架构与操作流程优化后，多场景切换更流畅、核心操作路径更清晰；产品按时高质量交付，获用户对平台操作体验与视觉一致性的正向评价。</p>
+                </div>
+                <div class="project-item">
+                    <div class="project-item-header">
+                        <div>
+                            <h3 class="project-item-title">"合虚"官网 <span class="project-item-subtitle">技术官网</span></h3>
+                        </div>
+                        <span class="project-item-period">2021.11 - 2022.03</span>
+                    </div>
+                    <p class="project-item-description"><strong>【产品描述】</strong>该项目为「合虚」技术品牌展示官网，以传递前沿科技感为核心目标。设计上采用2.5D 视觉模型、极简留白体系、精致微动效等手法，塑造科技、简约、专业的品牌气质，强化技术实力与企业形象。</p>
+                    <p class="project-item-description"><strong>【主要职能】</strong>独立负责官网整体UI视觉、动效设计、原创插画等全链路设计输出；同步收集用户反馈，参与产品体验复盘与迭代优化，持续提升品牌官网的视觉表现力与用户浏览体验。</p>
+                    <p class="project-item-description"><strong>【项目成果】</strong>官网顺利独立完成设计并上线交付，2.5D 视觉模型、精致微动效与极简留白体系的综合运用，成功塑造科技、简约、专业的品牌气质，有效强化技术实力与企业形象的对外传递；原创插画进一步提升品牌视觉差异化与辨识度；经持续用户反馈收集与体验复盘，完成多轮迭代优化，用户浏览路径更流畅，信息获取效率提升；获客户对整体视觉呈现与品牌调性的高度认可。</p>
+                </div>
+                <div class="project-item">
+                    <div class="project-item-header">
+                        <div>
+                            <h3 class="project-item-title">网展贸APP <span class="project-item-subtitle">会展类App</span></h3>
+                        </div>
+                        <span class="project-item-period">2018.09 - 2021.02</span>
+                    </div>
+                    <p class="project-item-description"><strong>【产品描述】</strong>该产品为B2C 跨境会展行业的一站式供需对接工具，集海外买家沟通、在线报价、商务邀约、展会动态追踪、参展管理于一体，助力国内供应商高效链接海外采购商，实现线上线下会展业务一体化协同。</p>
+                    <p class="project-item-description"><strong>【主要职能】</strong>负责产品整体 UX/UI 全流程设计，独立完成 App 核心页面的界面视觉与交互体验设计；通过用户研究、反馈收集、行为分析挖掘真实需求与体验痛点，主导产品迭代方案落地，持续优化用户操作路径与业务转化效率。</p>
+                    <p class="project-item-description"><strong>【项目成果】</strong>产品 UX/UI 设计方案完整落地并经历多轮迭代优化，核心业务流程（报价、商务邀约、参展管理）操作路径更清晰流畅，用户操作效率与体验流畅度显著提升；持续的用户研究与行为数据分析精准识别体验痛点，驱动设计迭代，业务转化效率持续改善；产品成功支撑线上线下会展业务一体化协同运营，助力国内供应商高效链接海外采购商，获用户对产品易用性与业务支撑能力的正向评价。</p>
+                </div>
+                <div class="projects-more">... 仅代表性项目，不代表所有项目</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2024 Rock Cong. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Header Particle Effect - Connected Dots
+        (function() {
+            const canvas = document.getElementById('headerParticles');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            let particles = [];
+            const particleCount = 50;
+
+            function resize() {
+                canvas.width = canvas.parentElement.offsetWidth;
+                canvas.height = canvas.parentElement.offsetHeight;
+            }
+
+            resize();
+            window.addEventListener('resize', resize);
+
+            class Particle {
+                constructor() {
+                    this.reset();
+                }
+
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.speedX = (Math.random() - 0.5) * 0.4;
+                    this.speedY = (Math.random() - 0.5) * 0.4;
+                    this.opacity = Math.random() * 0.4 + 0.1;
+                }
+
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+
+                    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                        this.reset();
+                    }
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                    ctx.fill();
+                }
+            }
+
+            function init() {
+                particles = [];
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+
+                // Draw connections
+                particles.forEach((p1, i) => {
+                    particles.slice(i + 1).forEach(p2 => {
+                        const dx = p1.x - p2.x;
+                        const dy = p1.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(255, 255, 255, ${0.06 * (1 - dist / 150)})`;
+                            ctx.stroke();
+                        }
+                    });
+                });
+
+                requestAnimationFrame(animate);
+            }
+
+            init();
+            animate();
+        })();
+
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                }
+            });
+        }, observerOptions);
+
+        // Add smooth scroll behavior
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add hover effects to cards
+        document.querySelectorAll('.project-card, .timeline-content, .project-item').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transition = 'all 0.3s ease';
+            });
+        });
+
+        // Particle Effect
+        (function() {
+            const canvas = document.getElementById('particles');
+            const ctx = canvas.getContext('2d');
+
+            let particles = [];
+            const particleCount = 40;
+
+            function resize() {
+                canvas.width = canvas.parentElement.offsetWidth;
+                canvas.height = canvas.parentElement.offsetHeight;
+            }
+
+            resize();
+            window.addEventListener('resize', resize);
+
+            class Particle {
+                constructor() {
+                    this.reset();
+                }
+
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.speedX = (Math.random() - 0.5) * 0.3;
+                    this.speedY = (Math.random() - 0.5) * 0.3;
+                    this.opacity = Math.random() * 0.3 + 0.1;
+                }
+
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+
+                    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                        this.reset();
+                    }
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(0, 81, 255, ${this.opacity})`;
+                    ctx.fill();
+                }
+            }
+
+            function init() {
+                particles = [];
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+
+                // Draw connections
+                particles.forEach((p1, i) => {
+                    particles.slice(i + 1).forEach(p2 => {
+                        const dx = p1.x - p2.x;
+                        const dy = p1.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 120) {
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(0, 81, 255, ${0.08 * (1 - dist / 120)})`;
+                            ctx.stroke();
+                        }
+                    });
+                });
+
+                requestAnimationFrame(animate);
+            }
+
+            init();
+            animate();
+        })();
+    </script>
+
+    <!-- Scroll-triggered timeline animation -->
+    <script>
+        const timelineObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, index * 150);
+                }
+            });
+        }, {
+            threshold: 0.2,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        document.querySelectorAll('.timeline-item').forEach(item => {
+            timelineObserver.observe(item);
+        });
+
+        // Project items scroll animation
+        document.querySelectorAll('.project-item').forEach(item => {
+            timelineObserver.observe(item);
+        });
+    </script>
+
+    <!-- Navigation scroll -->
+    <script>
+        // Add scrolled class on scroll
+        window.addEventListener('scroll', function() {
+            var nav = document.querySelector('.nav-menu');
+            var navAvatar = document.getElementById('navAvatar');
+            var homeSection = document.getElementById('home');
+            var homeHeight = homeSection ? homeSection.offsetHeight : 600;
+
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+                if (navAvatar) navAvatar.classList.add('visible');
+            } else {
+                nav.classList.remove('scrolled');
+                if (navAvatar) navAvatar.classList.remove('visible');
+            }
+        });
+
+        // Mobile menu toggle
+        var navMenuToggle = document.getElementById('navMenuToggle');
+        var navLeft = document.getElementById('navLeft');
+        if (navMenuToggle) {
+            navMenuToggle.addEventListener('click', function() {
+                navLeft.classList.toggle('active');
+            });
+        }
+
+        document.querySelectorAll('.nav-item').forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                var targetId = this.getAttribute('href');
+                var target = document.querySelector(targetId);
+                if (target) {
+                    var navHeight = 56;
+                    var targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navHeight;
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Scroll spy
+        var sections = document.querySelectorAll('section[id], header[id]');
+        window.addEventListener('scroll', function() {
+            var scrollPos = window.pageYOffset || document.documentElement.scrollTop;
+            sections.forEach(function(section) {
+                var top = section.offsetTop - 100;
+                var bottom = top + section.offsetHeight;
+                var id = section.getAttribute('id');
+                var link = document.querySelector('.nav-item[href="#' + id + '"]');
+                if (link) {
+                    if (scrollPos >= top && scrollPos < bottom) {
+                        document.querySelectorAll('.nav-item').forEach(function(l) {
+                            l.classList.remove('active');
+                        });
+                        link.classList.add('active');
+                    }
+                }
+            });
+        });
+    </script>
+
+    <!-- Portfolio Modal - Image and PDF -->
+    <script>
+        const portfolioModal = document.getElementById('portfolioModal');
+        const pdfViewer = document.getElementById('pdfViewer');
+        const pdfCanvas = document.querySelector('.pdf-canvas');
+        const pdfPrevBtn = document.querySelector('.pdf-prev');
+        const pdfNextBtn = document.querySelector('.pdf-next');
+        const pdfCurrentPage = document.querySelector('.pdf-current-page');
+        const pdfTotalPages = document.querySelector('.pdf-total-pages');
+        const portfolioModalClose = document.querySelector('.portfolio-modal-close');
+        const portfolioModalBody = document.querySelector('.portfolio-modal-body');
+        const portfolioModalImage = document.querySelector('.portfolio-modal-image');
+        const portfolioModalTitle = document.querySelector('.portfolio-modal-title');
+        const portfolioModalDesc = document.querySelector('.portfolio-modal-desc');
+
+        let pdfDoc = null;
+        let currentPage = 1;
+        let totalPages = 0;
+
+        // Close modal
+        portfolioModalClose.addEventListener('click', function() {
+            portfolioModal.classList.remove('active');
+            document.body.style.overflow = '';
+            document.body.style.paddingRight = '';
+            if (pdfDoc) { pdfDoc.destroy(); pdfDoc = null; }
+            pdfViewer.style.display = 'none';
+            portfolioModalBody.classList.remove('active');
+        });
+
+        portfolioModal.addEventListener('click', function(e) {
+            if (e.target === portfolioModal) {
+                portfolioModal.classList.remove('active');
+                document.body.style.overflow = '';
+                document.body.style.paddingRight = '';
+                if (pdfDoc) { pdfDoc.destroy(); pdfDoc = null; }
+                pdfViewer.style.display = 'none';
+                portfolioModalBody.classList.remove('active');
+            }
+        });
+
+        // PDF-based project cards
+        document.querySelectorAll('.project-card[data-pdf]').forEach(card => {
+            card.style.cursor = 'pointer';
+            card.addEventListener('click', async function(e) {
+                e.preventDefault();
+                const pdfUrl = this.getAttribute('data-pdf');
+                const title = this.getAttribute('data-title');
+                const desc = this.getAttribute('data-desc');
+                portfolioModalTitle.textContent = title;
+                portfolioModalDesc.innerHTML = desc;
+                portfolioModalBody.classList.add('active');
+                portfolioModalImage.style.display = 'none';
+                pdfViewer.style.display = 'flex';
+                currentPage = 1;
+                await loadPdf(pdfUrl);
+                portfolioModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                document.body.style.paddingRight = '15px';
+            });
+        });
+
+        // Image-based project cards
+        document.querySelectorAll('.project-card[data-image]').forEach(card => {
+            card.style.cursor = 'pointer';
+            card.addEventListener('click', function(e) {
+                e.preventDefault();
+                const image = this.getAttribute('data-image');
+                const title = this.getAttribute('data-title');
+                const desc = this.getAttribute('data-desc');
+                portfolioModalImage.src = image;
+                portfolioModalImage.style.display = 'block';
+                portfolioModalTitle.textContent = title;
+                portfolioModalDesc.innerHTML = desc;
+                portfolioModalBody.classList.add('active');
+                pdfViewer.style.display = 'none';
+                portfolioModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                document.body.style.paddingRight = '15px';
+            });
+        });
+
+        async function loadPdf(url) {
+            try {
+                if (pdfDoc) pdfDoc.destroy();
+                pdfDoc = await pdfjsLib.getDocument(url).promise;
+                totalPages = pdfDoc.numPages;
+                pdfTotalPages.textContent = totalPages;
+                renderPage(currentPage);
+            } catch (err) { console.error('PDF load error:', err); }
+        }
+
+        async function renderPage(num) {
+            const page = await pdfDoc.getPage(num);
+            const ctx = pdfCanvas.getContext('2d');
+            const viewport = page.getViewport({ scale: 1.5 });
+            pdfCanvas.width = viewport.width;
+            pdfCanvas.height = viewport.height;
+            await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+            pdfCurrentPage.textContent = num;
+        }
+
+        pdfPrevBtn.addEventListener('click', function() { if (currentPage > 1) { currentPage--; renderPage(currentPage); } });
+        pdfNextBtn.addEventListener('click', function() { if (currentPage < totalPages) { currentPage++; renderPage(currentPage); } });
+
+        document.addEventListener('keydown', function(e) {
+            if (!portfolioModal.classList.contains('active')) return;
+            if (pdfViewer.style.display === 'flex') {
+                if (e.key === 'ArrowLeft' && currentPage > 1) { currentPage--; renderPage(currentPage); }
+                else if (e.key === 'ArrowRight' && currentPage < totalPages) { currentPage++; renderPage(currentPage); }
+            }
+            if (e.key === 'Escape') { portfolioModalClose.click(); }
+        });
+    </script>
+    <!-- Click to copy contact info -->
+    <script>
+        document.querySelectorAll('[data-copy]').forEach(function(el) {
+            el.style.cursor = 'pointer';
+            el.addEventListener('click', function() {
+                var text = this.getAttribute('data-copy');
+                navigator.clipboard.writeText(text).then(function() {
+                    var originalText = el.innerHTML;
+                    el.innerHTML = '✅ 已复制';
+                    setTimeout(function() {
+                        el.innerHTML = originalText;
+                    }, 1500);
+                });
+            });
+        });
+    </script>
+
+    <!-- Contact Modal -->
+    <script>
+        var contactBtn = document.getElementById('contactBtn');
+        var contactModal = document.getElementById('contactModal');
+        var modalClose = document.getElementById('modalClose');
+
+        contactBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            contactModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+                document.body.style.paddingRight = '15px';
+        });
+
+        modalClose.addEventListener('click', function() {
+            contactModal.classList.remove('active');
+            document.body.style.overflow = '';
+                document.body.style.paddingRight = '';
+        });
+
+        contactModal.addEventListener('click', function(e) {
+            if (e.target === contactModal) {
+                contactModal.classList.remove('active');
+                document.body.style.overflow = '';
+                document.body.style.paddingRight = '';
+            }
+        });
+
+        // 点击联系方式复制
+        document.querySelectorAll('.contact-row').forEach(function(row) {
+            row.addEventListener('click', function() {
+                var copyText = this.getAttribute('data-copy') || 'wxid_rock';
+                navigator.clipboard.writeText(copyText).then(function() {
+                    var valueEl = this.querySelector('.contact-row-value');
+                    var originalText = valueEl.textContent;
+                    valueEl.textContent = '✅ 已复制';
+                    setTimeout(function() {
+                        valueEl.textContent = originalText;
+                    }, 1500);
+                }.bind(this));
+            });
+        });
+
+        // 打字机效果 - 仅首次访问
+        if (!sessionStorage.getItem('typed')) {
+            var headerName = document.querySelector('.header-name');
+            var originalText = headerName.innerHTML;
+            var text = 'Hi～ 我叫吴聪';
+            headerName.innerHTML = '';
+            headerName.style.opacity = '1';
+            headerName.style.animation = 'none';
+
+            var i = 0;
+            function typeWriter() {
+                if (i < text.length) {
+                    headerName.innerHTML = text.substring(0, i + 1) + ' <span class="wave-hand">👋</span>';
+                    i++;
+                    setTimeout(typeWriter, 150);
+                } else {
+                    sessionStorage.setItem('typed', 'true');
+                }
+            }
+            setTimeout(typeWriter, 400);
+
+            // 副标题打字机效果
+            var headerBio = document.querySelector('#headerBio');
+            var bioText = '帮助产品上得了线，推广品牌下得了海';
+            headerBio.innerHTML = '';
+            headerBio.style.opacity = '1';
+            headerBio.style.animation = 'none';
+
+            var j = 0;
+            function bioTypeWriter() {
+                if (j < bioText.length) {
+                    headerBio.innerHTML = bioText.substring(0, j + 1);
+                    j++;
+                    setTimeout(bioTypeWriter, 100);
+                }
+            }
+            setTimeout(bioTypeWriter, 800);
+        }
+    </script>
+
+    <!-- Gallery Lightbox -->
+    <div class="gallery-lightbox" id="galleryLightbox">
+        <button class="gallery-lightbox-close">&times;</button>
+        <span class="gallery-lightbox-counter"></span>
+        <div class="gallery-lightbox-scroll" id="galleryScroll"></div>
+    </div>
+
+    <!-- Gallery Script -->
+    <script>
+        const lightbox = document.getElementById('galleryLightbox');
+        const galleryScroll = document.getElementById('galleryScroll');
+        const lightboxCounter = lightbox.querySelector('.gallery-lightbox-counter');
+        const lightboxClose = lightbox.querySelector('.gallery-lightbox-close');
+
+        let currentImages = [];
+        let currentIndex = 0;
+
+        document.querySelectorAll('.project-card').forEach((card) => {
+            card.addEventListener('click', function(e) {
+                const galleryData = this.querySelector('.gallery-data');
+                if (!galleryData) return;
+                currentImages = Array.from(galleryData.querySelectorAll('img')).map(i => i.src);
+                if (currentImages.length === 0) return;
+                renderScrollGallery();
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                updateCounter();
+            });
+        });
+
+        function renderScrollGallery() {
+            galleryScroll.innerHTML = currentImages.map((src, index) =>
+                `<img src="${src}" alt="" style="opacity:0" onload="this.style.opacity='1'">`
+            ).join('');
+            galleryScroll.scrollTop = 0;
+            currentIndex = 0;
+            updateCounter();
+        }
+
+        function updateCounter() {
+            const visible = Math.round(galleryScroll.scrollTop / galleryScroll.clientHeight) + 1;
+            lightboxCounter.textContent = Math.round(galleryScroll.scrollHeight / galleryScroll.clientHeight) + ' 张';
+        }
+
+        galleryScroll.addEventListener('scroll', updateCounter);
+
+        lightboxClose.addEventListener('click', () => {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === lightbox) {
+                lightbox.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            if (e.key === 'Escape') { lightboxClose.click(); }
+        });
+    </script>
+</body>
+</html>
